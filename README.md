@@ -76,4 +76,29 @@ python -m unittest discover -s tests -v
 
 ## Origin and licensing / 来源与许可
 
-本版本基于个人 GIF 局部修复实验的设计思路重新实现，并新增 CLI、合成样例及测试，由 AI 辅助完成。没有分发原始人物照片、角色素材或特定坐标脚本。当前仓库采用 [MIT License](LICENSE)。原实验未有独立许可证，当前许可证不自动改变历史项目或第三方依赖的许可。详见 [LICENSE-NOTES.md](LICENSE-NOTES.md)。
+本版本基于个人 GIF 局部修复实验的设计思路重新实现，并新增 CLI、合成样例及测试。没有分发原始人物照片、角色素材或特定坐标脚本。当前仓库采用 [MIT License](LICENSE)。原实验未有独立许可证，当前许可证不自动改变历史项目或第三方依赖的许可。详见 [LICENSE-NOTES.md](LICENSE-NOTES.md)。
+
+## 技术原理补充 / How it works
+
+```mermaid
+flowchart TD
+ A[解码 GIF 和帧元数据] --> B[读取首帧遮罩]
+ B --> C{提供跟踪遮罩?}
+ C -->|是| D[SIFT 匹配与 RANSAC 估计]
+ C -->|否| E[固定遮罩]
+ D --> F[变换修补和保护遮罩]
+ E --> F
+ F --> G[局部 Telea 修补]
+ G --> H[统一调色板并编码]
+ H --> I[重新读取核验元数据]
+```
+
+SIFT 从有纹理区域寻找关键点，RANSAC 过滤不可靠匹配并估计近似相似变换。将修补区域与保护区域映射到各帧后，先扣除保护区域，再用邻域信息修补；不会凭空恢复被遮挡的真实内容。共享调色板可减少帧间颜色不一致，但量化仍可能改变遮罩外像素。保护保证仅针对编码前的 RGB 工作帧。
+
+## 许可与免责声明 / License and disclaimer
+
+- [第三方许可 / Third-party notices](THIRD_PARTY_NOTICES.md)
+- [免责声明 / Disclaimer](DISCLAIMER.md)
+- [项目许可证 / License](LICENSE)
+
+仅处理拥有合法编辑权的素材。工具不能恢复未知的原始像素，不保证跟踪、视觉质量、颜色或任意动画的完整性。处理前保留原始文件，检查输出逐帧效果；大型或异常文件可能耗费较多内存。当前仅合成样例测试，不是通用生产级图像恢复方案。
