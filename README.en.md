@@ -2,6 +2,8 @@
 
 [简体中文](README.md) | **English**
 
+**Latest source release:** [v0.1.1](https://github.com/skylinejoin/GIF-Patch-Repair/releases/tag/v0.1.1).
+
 A lightweight, mask-based experimental tool for repairing local defects in opaque animated GIFs, using OpenCV inpainting, optional SIFT/RANSAC tracking and a shared GIF palette. It is intended for local defects such as compositing fragments, cutout edges and minor damage in animations you created or are authorized to edit.
 
 ## Features
@@ -61,7 +63,7 @@ Output must not already exist. The GIF is encoded to a sibling temporary file, r
 python -m unittest discover -s tests -v
 ```
 
-Release preparation used Linux, Python, OpenCV 4.13.0, Pillow 12.3.0 and NumPy 2.3.5; see [TEST_REPORT.md](TEST_REPORT.md). All four GitHub Actions CI combinations (Windows/Linux, Python 3.11/3.13) passed for the v0.1.0 commit. Broader real-media, device and dependency-version-specific testing has not been performed. The later output-publication hardening candidate adds five regressions; all 14 tests passed on Linux/Python 3.12.16 and on a physical Windows computer with Python 3.12.14. Synthetic CLI output and no-overwrite verification passed on both. Hosted CI revalidation for this candidate remains pending.
+Release preparation used Linux, Python, OpenCV 4.13.0, Pillow 12.3.0 and NumPy 2.3.5; see [TEST_REPORT.md](TEST_REPORT.md). All four GitHub Actions CI combinations (Windows/Linux, Python 3.11/3.13) passed for the v0.1.0 commit. Broader real-media, device and dependency-version-specific testing has not been performed. The v0.1.1 output-publication hardening release adds five regressions; all 14 tests passed on Linux/Python 3.12.16 and on a physical Windows computer with Python 3.12.14. Synthetic CLI output and no-overwrite verification passed on both. All four [v0.1.1 hosted CI jobs](https://github.com/skylinejoin/GIF-Patch-Repair/actions/runs/51061485178) passed.
 
 ## Limitations
 

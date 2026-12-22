@@ -2,6 +2,8 @@
 
 **简体中文** | [English](README.en.md)
 
+**最新源码发行：** [v0.1.1](https://github.com/skylinejoin/GIF-Patch-Repair/releases/tag/v0.1.1)。
+
 一个轻量的 GIF 局部修复实验工具。适合处理自己制作或已获授权的动画中的局部瑕疵，例如抠图边缘、合成碎片与小面积损伤。
 
 ## 功能
@@ -61,7 +63,7 @@ python repair_gif.py input.gif output.gif --mask mask.png
 python -m unittest discover -s tests -v
 ```
 
-发布准备阶段在 Linux 上使用 Python、OpenCV 4.13.0、Pillow 12.3.0、NumPy 2.3.5 执行测试，具体结果见 [TEST_REPORT.md](TEST_REPORT.md)。v0.1.0 对应提交的 Windows / Linux、Python 3.11 / 3.13 四组 GitHub Actions CI 均通过；未进行更多真实素材或其他设备、依赖版本的专项实测。 后续输出发布加固候选增加 5 项回归，Linux / Python 3.12.16 与 Windows / Python 3.12.14 实机均通过 14/14 项，合成 CLI 写出与防覆盖验证均通过；该候选的托管 CI 尚待复验。
+发布准备阶段在 Linux 上使用 Python、OpenCV 4.13.0、Pillow 12.3.0、NumPy 2.3.5 执行测试，具体结果见 [TEST_REPORT.md](TEST_REPORT.md)。v0.1.0 对应提交的 Windows / Linux、Python 3.11 / 3.13 四组 GitHub Actions CI 均通过；未进行更多真实素材或其他设备、依赖版本的专项实测。 v0.1.1 输出发布加固版增加 5 项回归，Linux / Python 3.12.16 与 Windows / Python 3.12.14 实机均通过 14/14 项，合成 CLI 写出与防覆盖验证均通过；[v0.1.1 托管 CI](https://github.com/skylinejoin/GIF-Patch-Repair/actions/runs/51061485178) 四组均已通过。
 
 ## 局限
 
