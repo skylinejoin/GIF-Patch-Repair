@@ -1,8 +1,11 @@
 from pathlib import Path
+import errno
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import cv2
 import numpy as np
@@ -67,6 +70,72 @@ class RepairTests(unittest.TestCase):
     def test_no_loop_metadata(self):
         dst=self.dir/'once.gif'; save_gif(self.frames,self.durations,None,dst)
         self.assertIsNone(load_gif(dst)[2])
+
+    def test_failed_sync_never_publishes_output(self):
+        dst = self.dir / 'sync-failed.gif'
+        before = set(self.dir.iterdir())
+        with patch('repair_gif.os.fsync', side_effect=OSError(errno.ENOSPC, 'simulated disk full')):
+            with self.assertRaises(OSError):
+                save_gif(self.frames, self.durations, 2, dst)
+        self.assertFalse(dst.exists())
+        self.assertEqual(set(self.dir.iterdir()), before)
+
+    def test_late_destination_is_not_overwritten(self):
+        dst = self.dir / 'late.gif'
+        before = set(self.dir.iterdir())
+        operation_name = 'rename' if os.name == 'nt' else 'link'
+        operation = getattr(os, operation_name)
+
+        def race(staged, output):
+            Path(output).write_bytes(b'created by another writer')
+            return operation(staged, output)
+
+        with patch(f'repair_gif.os.{operation_name}', side_effect=race):
+            with self.assertRaises(FileExistsError):
+                save_gif(self.frames, self.durations, 2, dst)
+        self.assertEqual(dst.read_bytes(), b'created by another writer')
+        self.assertEqual(set(self.dir.iterdir()), before | {dst})
+
+    def test_unsupported_publication_fails_without_partial_output(self):
+        dst = self.dir / 'unsupported.gif'
+        before = set(self.dir.iterdir())
+        operation_name = 'rename' if os.name == 'nt' else 'link'
+        with patch(f'repair_gif.os.{operation_name}',
+                   side_effect=OSError(errno.EOPNOTSUPP, 'simulated unsupported publication')):
+            with self.assertRaises(OSError):
+                save_gif(self.frames, self.durations, 2, dst)
+        self.assertFalse(dst.exists())
+        self.assertEqual(set(self.dir.iterdir()), before)
+
+    def test_demo_generator_preflights_all_four_outputs(self):
+        for name in ('input.gif', 'mask.png', 'protect.png', 'anchor.png'):
+            with self.subTest(filename=name):
+                folder = self.dir / name.replace('.', '-')
+                folder.mkdir()
+                sentinel = folder / name
+                sentinel.write_bytes(b'existing content')
+                with self.assertRaises(FileExistsError):
+                    generate(folder)
+                self.assertEqual(sentinel.read_bytes(), b'existing content')
+                self.assertEqual(set(folder.iterdir()), {sentinel})
+
+    def test_demo_generator_rejects_late_existing_file(self):
+        folder = self.dir / 'demo-race'
+        folder.mkdir()
+        target = folder / 'input.gif'
+        original_open = Path.open
+
+        def race(path, mode='r', *args, **kwargs):
+            if path == target and mode == 'xb':
+                with original_open(target, 'xb') as other:
+                    other.write(b'late content')
+            return original_open(path, mode, *args, **kwargs)
+
+        with patch.object(Path, 'open', race):
+            with self.assertRaises(FileExistsError):
+                generate(folder)
+        self.assertEqual(target.read_bytes(), b'late content')
+        self.assertEqual(set(folder.iterdir()), {target})
 
     def test_cli(self):
         root=Path(__file__).resolve().parents[1]; dst=self.dir/'cli.gif'

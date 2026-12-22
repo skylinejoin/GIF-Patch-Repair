@@ -112,6 +112,18 @@ def repair_frames(frames, edit, protect=None, anchor=None, radius=3, min_inliers
     return output, stats
 
 
+def publish_completed_file(temp_path: Path, output: Path):
+    """Atomically publish a complete sibling file without replacing any name.
+
+    Windows rename fails if the destination exists. POSIX rename would replace
+    it, so use an atomic hard link instead. Unsupported filesystems fail closed.
+    """
+    if os.name == 'nt':
+        os.rename(temp_path, output)
+    else:
+        os.link(temp_path, output)
+
+
 def save_gif(frames, durations, loop, output: Path):
     # Sample all frames at a bounded total pixel count for a common palette.
     per_frame = max(1, 250_000 // len(frames))
@@ -145,11 +157,14 @@ def save_gif(frames, durations, loop, output: Path):
                 actual.append(check.info.get('duration', 0))
             if actual != durations:
                 raise ValueError('GIF timing changed; output not published.')
-        # Exclusive creation protects existing output even if another process created it.
-        with open(tmp, 'rb') as src, output.open('xb') as dst:
-            dst.write(src.read())
+        # Surface a delayed write failure before publishing. Close all handles
+        # before moving/linking the complete file (including on Windows).
+        with open(tmp, 'r+b') as staged:
+            os.fsync(staged.fileno())
+        publish_completed_file(Path(tmp), output)
     finally:
-        os.unlink(tmp)
+        # Windows rename consumes the temporary name; POSIX link keeps it.
+        Path(tmp).unlink(missing_ok=True)
 
 
 def main():

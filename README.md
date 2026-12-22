@@ -23,7 +23,7 @@ python -m pip install -r requirements.txt
 
 ## 快速开始
 
-以下示例全部由代码生成，不需要下载任何照片、动漫角色或外部素材。
+以下示例全部由代码生成，不需要下载任何照片、动漫角色或外部素材。请使用不存在或不含示例同名文件的目录；生成器不会覆盖已有的 input.gif 或三个遮罩文件。
 
 ```bash
 python examples/generate_demo.py demo
@@ -46,7 +46,7 @@ python repair_gif.py input.gif output.gif --mask mask.png
 | `--radius` | 修补半径，默认 3，允许 1–20 |
 | `--min-inliers` | 最少 RANSAC 内点数，默认 12 |
 
-输出路径必须不存在。建议先在副本上实验，人工检查每一帧结果。跟踪不是语义识别，错误匹配仍可能发生。
+输出路径必须不存在。完整 GIF 在同目录临时文件中编码、重新读取验证并同步文件数据后，才以不覆盖方式原子发布；不支持该操作的文件系统会报错而非降级为可能生成部分文件的复制操作。这不保证断电后文件系统的持久性。建议先在副本上实验，人工检查每一帧结果。跟踪不是语义识别，错误匹配仍可能发生。
 
 ## 原理
 
@@ -61,7 +61,7 @@ python repair_gif.py input.gif output.gif --mask mask.png
 python -m unittest discover -s tests -v
 ```
 
-发布准备阶段在 Linux 上使用 Python、OpenCV 4.13.0、Pillow 12.3.0、NumPy 2.3.5 执行测试，具体结果见 [TEST_REPORT.md](TEST_REPORT.md)。v0.1.0 对应提交的 Windows / Linux、Python 3.11 / 3.13 四组 GitHub Actions CI 均通过；未进行更多真实素材或其他设备、依赖版本的专项实测。
+发布准备阶段在 Linux 上使用 Python、OpenCV 4.13.0、Pillow 12.3.0、NumPy 2.3.5 执行测试，具体结果见 [TEST_REPORT.md](TEST_REPORT.md)。v0.1.0 对应提交的 Windows / Linux、Python 3.11 / 3.13 四组 GitHub Actions CI 均通过；未进行更多真实素材或其他设备、依赖版本的专项实测。 后续输出发布加固候选增加 5 项回归，Linux / Python 3.12.16 与 Windows / Python 3.12.14 实机均通过 14/14 项，合成 CLI 写出与防覆盖验证均通过；该候选的托管 CI 尚待复验。
 
 ## 局限
 
